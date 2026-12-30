@@ -67,6 +67,19 @@
             </div>
         </div>
         <div class="stack">
+            <div class="card" th:if="${a.status.name() != 'CANCELLED'}">
+                <h2>Комментарий сотруднику</h2>
+                <form class="form" method="post" th:action="@{/manage/assignments/{id}/comment(id=${a.id})}">
+                    <textarea name="comment" rows="4" maxlength="2000" placeholder="Обратная связь по результату"
+                              th:text="${a.managerComment}"></textarea>
+                    <div><button class="btn">Сохранить комментарий</button></div>
+                </form>
+            </div>
+            <div class="card" th:if="${feedback != null}">
+                <h2>Отзыв сотрудника о курсе</h2>
+                <th:block th:replace="~{fragments :: stars(${feedback.rating})}"/>
+                <p class="mt" th:if="${feedback.comment}" th:text="${feedback.comment}"></p>
+            </div>
             <div class="card">
                 <h2>Детали</h2>
                 <dl class="dl">

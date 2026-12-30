@@ -61,6 +61,12 @@ public class Assignment {
     @Column(name = "best_score")
     private Integer bestScore;
 
+    @Column(name = "manager_comment")
+    private String managerComment;
+
+    @Column(name = "manager_comment_at")
+    private LocalDateTime managerCommentAt;
+
     protected Assignment() {
     }
 
@@ -116,6 +122,11 @@ public class Assignment {
         return course.getMaxAttempts() + extraAttempts;
     }
 
+    public void setManagerComment(String comment) {
+        this.managerComment = comment == null || comment.isBlank() ? null : comment.trim();
+        this.managerCommentAt = this.managerComment == null ? null : LocalDateTime.now();
+    }
+
     public void cancel() {
         status = AssignmentStatus.CANCELLED;
         cancelledAt = LocalDateTime.now();
@@ -137,4 +148,6 @@ public class Assignment {
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public int getExtraAttempts() { return extraAttempts; }
     public Integer getBestScore() { return bestScore; }
+    public String getManagerComment() { return managerComment; }
+    public LocalDateTime getManagerCommentAt() { return managerCommentAt; }
 }

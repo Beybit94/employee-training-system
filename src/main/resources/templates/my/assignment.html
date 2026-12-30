@@ -29,6 +29,29 @@
                     </li>
                 </ul>
             </div>
+            <div class="card" th:if="${a.managerComment != null}">
+                <h2>Комментарий менеджера</h2>
+                <div class="comment-box">
+                    <div class="lesson-content" th:text="${a.managerComment}"></div>
+                    <div class="muted small mt" th:text="|${a.assignedBy.fullName} · ${#temporals.format(a.managerCommentAt, 'dd.MM.yyyy')}|"></div>
+                </div>
+            </div>
+            <div class="card" th:if="${a.status.finished}">
+                <h2 th:text="${feedback == null} ? 'Оцените курс' : 'Ваш отзыв'">Отзыв</h2>
+                <form class="form" method="post" th:action="@{/my/assignments/{id}/feedback(id=${a.id})}">
+                    <div class="rating-input">
+                        <label th:each="n : ${#numbers.sequence(1, 5)}">
+                            <input type="radio" name="rating" th:value="${n}" th:checked="${feedback != null and feedback.rating == n}" required>
+                            <span th:text="|${n} ★|"></span>
+                        </label>
+                    </div>
+                    <label>Комментарий (необязательно)
+                        <textarea name="comment" rows="3" maxlength="2000" placeholder="Что понравилось, что улучшить"
+                                  th:text="${feedback != null} ? ${feedback.comment}"></textarea>
+                    </label>
+                    <div><button class="btn btn-primary" th:text="${feedback == null} ? 'Отправить отзыв' : 'Обновить отзыв'">Отправить</button></div>
+                </form>
+            </div>
         </div>
         <div class="stack">
             <div class="card">

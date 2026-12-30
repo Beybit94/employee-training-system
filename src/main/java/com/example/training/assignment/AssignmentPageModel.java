@@ -1,5 +1,6 @@
 package com.example.training.assignment;
 
+import com.example.training.feedback.FeedbackService;
 import com.example.training.testing.Attempt;
 import com.example.training.testing.AttemptService;
 import com.example.training.testing.QuizService;
@@ -16,12 +17,14 @@ public class AssignmentPageModel {
     private final AssignmentService assignmentService;
     private final AttemptService attemptService;
     private final QuizService quizService;
+    private final FeedbackService feedbackService;
 
     public AssignmentPageModel(AssignmentService assignmentService, AttemptService attemptService,
-                               QuizService quizService) {
+                               QuizService quizService, FeedbackService feedbackService) {
         this.assignmentService = assignmentService;
         this.attemptService = attemptService;
         this.quizService = quizService;
+        this.feedbackService = feedbackService;
     }
 
     public void fillManager(Assignment assignment, Model model) {
@@ -44,5 +47,6 @@ public class AssignmentPageModel {
         model.addAttribute("studied", assignmentService.studiedLessonIds(assignment.getId()));
         model.addAttribute("attempts", attemptService.attempts(assignment.getId()));
         model.addAttribute("availability", attemptService.availability(assignment));
+        model.addAttribute("feedback", feedbackService.forAssignment(assignment.getId()).orElse(null));
     }
 }

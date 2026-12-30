@@ -119,6 +119,22 @@
                     <dt>Обновлён</dt><dd th:text="${#temporals.format(course.updatedAt, 'dd.MM.yyyy HH:mm')}"></dd>
                 </dl>
             </div>
+            <div class="card" th:unless="${course.draft}">
+                <h2>Отзывы сотрудников</h2>
+                <p>
+                    <span class="stat-value" th:text="${feedbackSummary.averageText()}">4.5</span>
+                    <th:block th:if="${feedbackSummary.count > 0}"><th:block th:replace="~{fragments :: stars(${feedbackSummary.rounded()})}"/></th:block>
+                    <span class="muted small" th:text="|${feedbackSummary.count} отзыв(ов)|"></span>
+                </p>
+                <div class="feedback-item" th:each="f : ${feedback}">
+                    <div class="card-head" style="margin-bottom: 4px">
+                        <span class="strong small" th:text="${f.assignment.employee.fullName}"></span>
+                        <th:block th:replace="~{fragments :: stars(${f.rating})}"/>
+                    </div>
+                    <div class="small" th:if="${f.comment}" th:text="${f.comment}"></div>
+                    <div class="muted small" th:text="${#temporals.format(f.updatedAt, 'dd.MM.yyyy')}"></div>
+                </div>
+            </div>
             <form method="post" th:if="${course.draft}" th:action="@{/manage/courses/{id}/delete(id=${course.id})}"
                   onsubmit="return confirm('Удалить черновик курса без возможности восстановления?')">
                 <button class="btn btn-danger-ghost btn-block">Удалить черновик</button>
