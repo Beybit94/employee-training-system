@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Регистрация — Учебный центр</title></head>
+<body>
+<main class="auth">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-brand"><span class="brand-mark">У</span> Учебный центр</div>
+        <h1>Регистрация сотрудника</h1>
+        <p class="muted">После регистрации вам будут доступны назначенные курсы</p>
+        <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            <label>ФИО
+                <input th:field="*{fullName}" th:errorclass="invalid" required>
+                <span class="field-error" th:errors="*{fullName}"></span>
+            </label>
+            <label>E-mail
+                <input type="email" th:field="*{email}" th:errorclass="invalid" required>
+                <span class="field-error" th:errors="*{email}"></span>
+            </label>
+            <div class="form-row">
+                <label>Подразделение
+                    <input th:field="*{department}" th:errorclass="invalid" list="departments" required>
+                    <span class="field-error" th:errors="*{department}"></span>
+                </label>
+                <label>Должность
+                    <input th:field="*{position}" th:errorclass="invalid">
+                    <span class="field-error" th:errors="*{position}"></span>
+                </label>
+            </div>
+            <div class="form-row">
+                <label>Пароль
+                    <input type="password" th:field="*{password}" th:errorclass="invalid" required>
+                    <span class="field-error" th:errors="*{password}"></span>
+                </label>
+                <label>Повторите пароль
+                    <input type="password" th:field="*{confirmPassword}" required>
+                    <span class="field-error" th:errors="*{passwordConfirmed}"></span>
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+        </form>
+        <p class="auth-footer">Уже есть учётная запись? <a th:href="@{/login}">Войти</a></p>
+    </div>
+</main>
+</body>
+</html>

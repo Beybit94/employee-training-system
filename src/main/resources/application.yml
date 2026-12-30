@@ -25,3 +25,8 @@ management:
     web:
       exposure:
         include: health,info
+
+app:
+  admin:
+    email: ${APP_ADMIN_EMAIL:admin@company.local}
+    password: ${APP_ADMIN_PASSWORD:Admin123!}

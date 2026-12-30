@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Пользователи — Учебный центр</title></head>
+<body>
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Пользователи</h1>
+            <p class="muted">Роли и доступ к системе</p>
+        </div>
+    </div>
+    <form class="toolbar" method="get" th:action="@{/admin/users}">
+        <input type="search" name="q" th:value="${q}" placeholder="Поиск по ФИО, e-mail, подразделению">
+        <button class="btn" type="submit">Найти</button>
+    </form>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr><th>ФИО</th><th>E-mail</th><th>Подразделение</th><th>Роль</th><th>Статус</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}" th:classappend="${!u.active} ? 'row-muted'">
+                <td>
+                    <div class="strong" th:text="${u.fullName}">ФИО</div>
+                    <div class="muted small" th:text="${u.position}">Должность</div>
+                </td>
+                <td th:text="${u.email}">email</td>
+                <td th:text="${u.department} ?: '—'">Отдел</td>
+                <td>
+                    <form class="inline-form" method="post" th:action="@{/admin/users/{id}/role(id=${u.id})}">
+                        <select name="role" onchange="this.form.submit()">
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.title}" th:selected="${r == u.role}"></option>
+                        </select>
+                        <noscript><button class="btn btn-sm">OK</button></noscript>
+                    </form>
+                </td>
+                <td>
+                    <span class="badge" th:classappend="${u.active} ? 'badge-green' : 'badge-gray'" th:text="${u.active} ? 'Активен' : 'Заблокирован'"></span>
+                </td>
+                <td class="actions">
+                    <form method="post" th:if="${u.id != #authentication.principal.id}" th:action="@{/admin/users/{id}/active(id=${u.id})}">
+                        <input type="hidden" name="active" th:value="${!u.active}">
+                        <button class="btn btn-sm" th:classappend="${u.active} ? 'btn-danger-ghost'" th:text="${u.active} ? 'Заблокировать' : 'Разблокировать'"></button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${users.isEmpty()}"><td colspan="6" class="empty">Никого не найдено</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

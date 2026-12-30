@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Ошибка</title></head>
+<body>
+<main class="error-page">
+    <h1 th:text="${status}">500</h1>
+    <p>Что-то пошло не так. Попробуйте повторить действие позже.</p>
+    <a class="btn btn-primary" th:href="@{/}">На главную</a>
+</main>
+</body>
+</html>

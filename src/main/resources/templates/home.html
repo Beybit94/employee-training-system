@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Главная — Учебный центр</title></head>
+<body>
+<main>
+    <div class="page-head">
+        <div>
+            <h1 th:text="|Здравствуйте, ${me.fullName}!|">Здравствуйте!</h1>
+            <p class="muted" th:text="${me.role.title}">Роль</p>
+        </div>
+    </div>
+    <div class="cards">
+        <a class="card card-link" th:href="@{/my}">
+            <h3>Моё обучение</h3>
+            <p class="muted">Назначенные курсы, материалы и тесты</p>
+        </a>
+        <a class="card card-link" th:if="${me.manager}" th:href="@{/manage/courses}">
+            <h3>Курсы</h3>
+            <p class="muted">Создание курсов, уроков и тестов</p>
+        </a>
+        <a class="card card-link" th:if="${me.manager}" th:href="@{/manage/assignments}">
+            <h3>Назначения</h3>
+            <p class="muted">Кому и к какому сроку пройти обучение</p>
+        </a>
+        <a class="card card-link" th:if="${me.manager}" th:href="@{/manage/reports}">
+            <h3>Отчёты</h3>
+            <p class="muted">Прогресс, просрочки и результаты</p>
+        </a>
+    </div>
+</main>
+</body>
+</html>

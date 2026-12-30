@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Не найдено</title></head>
+<body>
+<main class="error-page">
+    <h1>404</h1>
+    <p>Страница не найдена или у вас нет к ней доступа.</p>
+    <a class="btn btn-primary" th:href="@{/}">На главную</a>
+</main>
+</body>
+</html>

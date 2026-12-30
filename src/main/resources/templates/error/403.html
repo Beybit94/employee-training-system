@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Доступ запрещён</title></head>
+<body>
+<main class="error-page">
+    <h1>403</h1>
+    <p>У вашей роли нет доступа к этому разделу.</p>
+    <a class="btn btn-primary" th:href="@{/}">На главную</a>
+</main>
+</body>
+</html>
