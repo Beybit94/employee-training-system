@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Тест — Учебный центр</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/my}">Моё обучение</a> /
+        <a th:href="@{/my/assignments/{id}(id=${a.id})}" th:text="${a.course.title}"></a></div>
+    <div class="page-head">
+        <div>
+            <h1>Итоговый тест</h1>
+            <p class="muted" th:text="|${questions.size()} вопросов · проходной балл ${a.course.passingScore}% · попытка ${availability.used + 1} из ${availability.allowed}|"></p>
+        </div>
+    </div>
+    <form method="post" th:action="@{/my/assignments/{id}/test(id=${a.id})}" style="max-width: 860px"
+          onsubmit="return confirm('Отправить ответы? Попытка будет засчитана.')">
+        <div class="question" th:each="q : ${questions}">
+            <div class="question-head">
+                <div class="question-text" th:text="|${q.position()}. ${q.text()}|">Вопрос</div>
+                <span class="badge badge-gray" th:text="${q.type().name() == 'MULTIPLE'} ? 'несколько ответов' : 'один ответ'"></span>
+            </div>
+            <ul class="options">
+                <li th:each="o : ${q.options()}">
+                    <label class="option">
+                        <input th:type="${q.type().name() == 'MULTIPLE'} ? 'checkbox' : 'radio'" th:name="|q_${q.id()}|" th:value="${o.id()}">
+                        <span th:text="${o.text()}">Вариант</span>
+                    </label>
+                </li>
+            </ul>
+        </div>
+        <div class="form-actions mt">
+            <button class="btn btn-primary" type="submit">Отправить ответы</button>
+            <a class="btn" th:href="@{/my/assignments/{id}(id=${a.id})}">Отмена</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

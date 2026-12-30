@@ -3,6 +3,7 @@ package com.example.training.course;
 import com.example.training.assignment.AssignmentRepository;
 import com.example.training.common.BusinessException;
 import com.example.training.common.NotFoundException;
+import com.example.training.testing.QuestionRepository;
 import com.example.training.user.UserService;
 import java.util.HashMap;
 import java.util.List;
@@ -17,11 +18,14 @@ public class CourseService {
     private final CourseRepository courses;
     private final UserService userService;
     private final AssignmentRepository assignments;
+    private final QuestionRepository questions;
 
-    public CourseService(CourseRepository courses, UserService userService, AssignmentRepository assignments) {
+    public CourseService(CourseRepository courses, UserService userService, AssignmentRepository assignments,
+                         QuestionRepository questions) {
         this.courses = courses;
         this.userService = userService;
         this.assignments = assignments;
+        this.questions = questions;
     }
 
     @Transactional(readOnly = true)
@@ -93,6 +97,9 @@ public class CourseService {
         if (course.getLessons().isEmpty()) {
             throw new BusinessException("Нельзя опубликовать курс без уроков: добавьте хотя бы один урок");
         }
+        if (questions.countByCourseId(id) == 0) {
+            throw new BusinessException("Нельзя опубликовать курс без теста: добавьте хотя бы один вопрос в тест");
+        }
         course.setStatus(CourseStatus.PUBLISHED);
     }
 
@@ -117,7 +124,7 @@ public class CourseService {
     }
 
     /** Курс, который можно редактировать: только черновик. */
-    Course editableDraft(Long id) {
+    public Course editableDraft(Long id) {
         Course course = get(id);
         if (!course.isDraft()) {
             throw new BusinessException("Редактировать можно только черновик курса");

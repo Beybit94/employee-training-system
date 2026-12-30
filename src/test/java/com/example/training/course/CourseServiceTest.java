@@ -25,6 +25,7 @@ class CourseServiceTest {
     @Autowired CourseRepository courseRepository;
     @Autowired TestUsers testUsers;
     @Autowired MockMvc mvc;
+    @Autowired com.example.training.CourseFixtureHook hook;
 
     private Course draft(User author) {
         CourseForm form = new CourseForm();
@@ -71,6 +72,8 @@ class CourseServiceTest {
         Course course = draft(testUsers.manager());
         Lesson lesson = courseService.addLesson(course.getId(), lesson("A"));
         courseRepository.flush();
+        assertThatThrownBy(() -> courseService.publish(course.getId())).hasMessageContaining("без теста");
+        hook.beforePublish(course);
         courseService.publish(course.getId());
         assertThat(course.getStatus()).isEqualTo(CourseStatus.PUBLISHED);
 

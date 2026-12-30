@@ -32,6 +32,29 @@
         </div>
         <div class="stack">
             <div class="card">
+                <h2>Итоговый тест</h2>
+                <dl class="dl mb">
+                    <dt>Вопросов</dt><dd th:text="${questionCount}"></dd>
+                    <dt>Проходной балл</dt><dd th:text="|${a.course.passingScore}%|"></dd>
+                    <dt>Попытки</dt><dd th:text="|${availability.used} из ${availability.allowed}|"></dd>
+                    <dt th:if="${a.bestScore != null}">Лучший результат</dt><dd th:if="${a.bestScore != null}" th:text="|${a.bestScore}%|"></dd>
+                </dl>
+                <a class="btn btn-primary btn-block" th:if="${availability.available}" th:href="@{/my/assignments/{id}/test(id=${a.id})}">Пройти тест</a>
+                <div class="alert" th:unless="${availability.available}"
+                     th:classappend="${a.status.name() == 'COMPLETED'} ? 'alert-success' : 'alert-info'" th:text="${availability.reason}"></div>
+                <div th:unless="${attempts.isEmpty()}" class="mt">
+                    <h3>Попытки</h3>
+                    <ul class="lesson-list">
+                        <li th:each="at : ${attempts}">
+                            <span class="lesson-num" th:classappend="${at.passed} ? 'done'" th:text="${at.attemptNumber}">1</span>
+                            <a class="lesson-title" th:href="@{/my/assignments/{id}/attempts/{aid}(id=${a.id},aid=${at.id})}"
+                               th:text="${#temporals.format(at.submittedAt, 'dd.MM.yyyy HH:mm')}">дата</a>
+                            <span class="badge" th:classappend="${at.passed} ? 'badge-green' : 'badge-red'" th:text="|${at.score}%|"></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card">
                 <h2>Детали</h2>
                 <dl class="dl">
                     <dt>Назначил</dt><dd th:text="${a.assignedBy.fullName}"></dd>

@@ -55,6 +55,12 @@ public class Assignment {
     @Column(name = "cancelled_at")
     private LocalDateTime cancelledAt;
 
+    @Column(name = "extra_attempts", nullable = false)
+    private int extraAttempts;
+
+    @Column(name = "best_score")
+    private Integer bestScore;
+
     protected Assignment() {
     }
 
@@ -94,6 +100,22 @@ public class Assignment {
         completedAt = null;
     }
 
+    /** Учитывает результат попытки в лучшем балле. */
+    public void recordScore(int score) {
+        if (bestScore == null || score > bestScore) {
+            bestScore = score;
+        }
+    }
+
+    public void grantExtraAttempt() {
+        extraAttempts++;
+        reopen();
+    }
+
+    public int getAttemptsAllowed() {
+        return course.getMaxAttempts() + extraAttempts;
+    }
+
     public void cancel() {
         status = AssignmentStatus.CANCELLED;
         cancelledAt = LocalDateTime.now();
@@ -113,4 +135,6 @@ public class Assignment {
     public LocalDateTime getStartedAt() { return startedAt; }
     public LocalDateTime getCompletedAt() { return completedAt; }
     public LocalDateTime getCancelledAt() { return cancelledAt; }
+    public int getExtraAttempts() { return extraAttempts; }
+    public Integer getBestScore() { return bestScore; }
 }

@@ -30,6 +30,41 @@
                     </li>
                 </ul>
             </div>
+            <div class="card">
+                <div class="card-head">
+                    <h2>Результаты теста</h2>
+                    <form method="post" th:if="${a.status.name() == 'FAILED'}" th:action="@{/manage/assignments/{id}/extra-attempt(id=${a.id})}">
+                        <button class="btn btn-sm btn-primary">Выдать доп. попытку</button>
+                    </form>
+                </div>
+                <p class="muted">
+                    Попытки: <b th:text="|${availability.used} из ${availability.allowed}|"></b>
+                    · Проходной балл: <b th:text="|${a.course.passingScore}%|"></b>
+                    <th:block th:if="${a.bestScore != null}">· Лучший результат: <b th:text="|${a.bestScore}%|"></b></th:block>
+                </p>
+                <p class="muted" th:if="${attempts.isEmpty()}">Сотрудник ещё не проходил тест.</p>
+                <details th:each="at : ${attempts}" class="question">
+                    <summary class="question-head" style="cursor: pointer">
+                        <span class="strong" th:text="|Попытка ${at.attemptNumber} · ${#temporals.format(at.submittedAt, 'dd.MM.yyyy HH:mm')}|"></span>
+                        <span class="badge" th:classappend="${at.passed} ? 'badge-green' : 'badge-red'"
+                              th:text="|${at.score}% (${at.correctCount}/${at.totalCount})|"></span>
+                    </summary>
+                    <div th:each="q : ${questions}" class="mt">
+                        <div class="strong">
+                            <span th:text="${reviews.get(at.id).get(q.id)} ? '✓' : '✗'"
+                                  th:style="${reviews.get(at.id).get(q.id)} ? 'color: var(--green)' : 'color: var(--red)'"></span>
+                            <span th:text="|${q.position}. ${q.text}|"></span>
+                        </div>
+                        <ul class="options mt">
+                            <li class="option option-static" th:each="o : ${q.options}"
+                                th:classappend="${o.correct} ? 'correct' : (${at.selectedOptionIds().contains(o.id)} ? 'wrong')">
+                                <span th:text="${at.selectedOptionIds().contains(o.id)} ? '☑' : '☐'"></span>
+                                <span th:text="${o.text}"></span>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
         </div>
         <div class="stack">
             <div class="card">

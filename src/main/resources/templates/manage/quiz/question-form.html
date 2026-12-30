@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Вопрос теста — Учебный центр</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/manage/courses}">Курсы</a> /
+        <a th:href="@{/manage/courses/{id}(id=${course.id})}" th:text="${course.title}"></a></div>
+    <div class="page-head"><h1 th:text="${question == null} ? 'Новый вопрос' : 'Редактирование вопроса'">Вопрос</h1></div>
+    <div class="card" style="max-width: 820px">
+        <div class="alert alert-error" th:if="${errors != null}">
+            <div th:each="e : ${errors}" th:text="${e}"></div>
+        </div>
+        <form class="form" method="post" th:object="${form}"
+              th:action="${question == null} ? @{/manage/courses/{id}/test/questions/new(id=${course.id})} : @{/manage/courses/{id}/test/questions/{qid}/edit(id=${course.id},qid=${question.id})}">
+            <label>Текст вопроса
+                <textarea th:field="*{text}" rows="3" maxlength="1000"></textarea>
+            </label>
+            <label>Тип вопроса
+                <select th:field="*{type}">
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.title}"></option>
+                </select>
+            </label>
+            <div>
+                <div class="strong small mb" style="margin-bottom: 8px">Варианты ответа <span class="hint">(отметьте правильные; пустые строки не сохраняются)</span></div>
+                <div class="option-editor">
+                    <th:block th:each="o, it : *{options}">
+                        <input type="checkbox" th:field="*{options[__${it.index}__].correct}" title="Правильный">
+                        <input th:field="*{options[__${it.index}__].text}" th:placeholder="|Вариант ${it.count}|" maxlength="500">
+                    </th:block>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+                <a class="btn" th:href="@{/manage/courses/{id}(id=${course.id})}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

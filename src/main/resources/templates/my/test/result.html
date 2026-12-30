@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Результат теста — Учебный центр</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/my}">Моё обучение</a> /
+        <a th:href="@{/my/assignments/{id}(id=${a.id})}" th:text="${a.course.title}"></a></div>
+    <div class="card mb" style="max-width: 860px">
+        <div class="score">
+            <div class="score-circle" th:classappend="${attempt.passed} ? 'score-pass' : 'score-fail'" th:text="|${attempt.score}%|">80%</div>
+            <div>
+                <h1 th:text="${attempt.passed} ? 'Тест пройден' : 'Тест не пройден'">Результат</h1>
+                <p class="muted" th:text="|Попытка ${attempt.attemptNumber}: верно ${attempt.correctCount} из ${attempt.totalCount}, проходной балл ${a.course.passingScore}%|"></p>
+                <p th:if="${!attempt.passed and availability.available}">
+                    Осталось попыток: <b th:text="${availability.remaining()}"></b>.
+                    <a th:href="@{/my/assignments/{id}/test(id=${a.id})}">Пройти ещё раз</a>
+                </p>
+                <p th:if="${!attempt.passed and !availability.available and a.status.name() == 'FAILED'}" class="muted">
+                    Попытки исчерпаны. Обратитесь к менеджеру обучения за дополнительной попыткой.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="alert alert-info" style="max-width: 860px" th:unless="${reveal}">
+        Правильные ответы будут показаны после завершения обучения по курсу.
+    </div>
+    <div style="max-width: 860px">
+        <div class="question" th:each="q : ${questions}">
+            <div class="question-head">
+                <div class="question-text" th:text="|${q.position}. ${q.text}|">Вопрос</div>
+                <span class="badge" th:classappend="${review.get(q.id)} ? 'badge-green' : 'badge-red'"
+                      th:text="${review.get(q.id)} ? 'Верно' : 'Неверно'"></span>
+            </div>
+            <ul class="options">
+                <li class="option option-static" th:each="o : ${q.options}"
+                    th:classappend="${reveal and o.correct} ? 'correct' : (${reveal and selected.contains(o.id) and !o.correct} ? 'wrong')">
+                    <span th:text="${selected.contains(o.id)} ? '☑' : '☐'"></span>
+                    <span th:text="${o.text}"></span>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <p class="mt"><a class="btn" th:href="@{/my/assignments/{id}(id=${a.id})}">← К курсу</a></p>
+</main>
+</body>
+</html>

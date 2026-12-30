@@ -1,6 +1,7 @@
 package com.example.training.assignment;
 
 import com.example.training.course.CourseService;
+import com.example.training.testing.AttemptService;
 import com.example.training.user.AppUserPrincipal;
 import com.example.training.user.UserService;
 import jakarta.validation.Valid;
@@ -27,13 +28,16 @@ public class ManageAssignmentController {
     private final CourseService courseService;
     private final UserService userService;
     private final AssignmentPageModel pageModel;
+    private final AttemptService attemptService;
 
     public ManageAssignmentController(AssignmentService assignmentService, CourseService courseService,
-                                      UserService userService, AssignmentPageModel pageModel) {
+                                      UserService userService, AssignmentPageModel pageModel,
+                                      AttemptService attemptService) {
         this.assignmentService = assignmentService;
         this.courseService = courseService;
         this.userService = userService;
         this.pageModel = pageModel;
+        this.attemptService = attemptService;
     }
 
     @GetMapping
@@ -101,6 +105,13 @@ public class ManageAssignmentController {
     public String cancel(@PathVariable Long id, RedirectAttributes redirect) {
         assignmentService.cancel(id);
         redirect.addFlashAttribute("success", "Назначение отменено");
+        return "redirect:/manage/assignments/" + id;
+    }
+
+    @PostMapping("/{id}/extra-attempt")
+    public String extraAttempt(@PathVariable Long id, RedirectAttributes redirect) {
+        attemptService.grantExtraAttempt(id);
+        redirect.addFlashAttribute("success", "Выдана дополнительная попытка, назначение возвращено в работу");
         return "redirect:/manage/assignments/" + id;
     }
 

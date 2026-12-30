@@ -41,7 +41,7 @@
                 <td class="nowrap" th:text="${#temporals.format(a.dueDate, 'dd.MM.yyyy')}">01.01.2026</td>
                 <td><th:block th:replace="~{fragments :: assignmentStatus(${a})}"/></td>
                 <td style="min-width: 130px"><th:block th:replace="~{fragments :: progress(${progress.get(a.id)})}"/></td>
-                <td>—</td>
+                <td th:text="${a.bestScore != null} ? |${a.bestScore}%| : '—'">—</td>
                 <td class="actions"><a class="btn btn-sm" th:href="@{/manage/assignments/{id}(id=${a.id})}">Открыть</a></td>
             </tr>
             <tr th:if="${assignments.isEmpty()}"><td colspan="7" class="empty">Назначений не найдено</td></tr>

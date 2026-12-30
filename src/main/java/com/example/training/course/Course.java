@@ -47,6 +47,12 @@ public class Course {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Column(name = "passing_score", nullable = false)
+    private int passingScore = 70;
+
+    @Column(name = "max_attempts", nullable = false)
+    private int maxAttempts = 3;
+
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position")
     private List<Lesson> lessons = new ArrayList<>();
@@ -69,6 +75,12 @@ public class Course {
     public void update(String title, String description) {
         this.title = title.trim();
         this.description = description.trim();
+        touch();
+    }
+
+    public void updateTestSettings(int passingScore, int maxAttempts) {
+        this.passingScore = passingScore;
+        this.maxAttempts = maxAttempts;
         touch();
     }
 
@@ -109,7 +121,7 @@ public class Course {
         touch();
     }
 
-    void touch() {
+    public void touch() {
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -121,4 +133,6 @@ public class Course {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public List<Lesson> getLessons() { return lessons; }
+    public int getPassingScore() { return passingScore; }
+    public int getMaxAttempts() { return maxAttempts; }
 }

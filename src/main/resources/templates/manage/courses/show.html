@@ -69,6 +69,45 @@
                     <li th:if="${course.lessons.isEmpty()}" class="muted">Уроков пока нет</li>
                 </ul>
             </div>
+            <div class="card">
+                <div class="card-head">
+                    <h2 th:text="|Итоговый тест (${questions.size()} вопр.)|">Тест</h2>
+                    <a class="btn btn-sm" th:if="${course.draft}" th:href="@{/manage/courses/{id}/test/questions/new(id=${course.id})}">+ Вопрос</a>
+                </div>
+                <form th:if="${course.draft}" class="inline-form mb" method="post" th:action="@{/manage/courses/{id}/test/settings(id=${course.id})}">
+                    <label class="checkbox">Проходной балл, %
+                        <input type="number" name="passingScore" min="1" max="100" th:value="${course.passingScore}" style="width: 80px">
+                    </label>
+                    <label class="checkbox">Попыток
+                        <input type="number" name="maxAttempts" min="1" max="10" th:value="${course.maxAttempts}" style="width: 70px">
+                    </label>
+                    <button class="btn btn-sm">Сохранить</button>
+                </form>
+                <p th:unless="${course.draft}" class="muted">
+                    Проходной балл: <b th:text="|${course.passingScore}%|"></b> · Попыток: <b th:text="${course.maxAttempts}"></b>
+                </p>
+                <div class="question" th:each="q : ${questions}">
+                    <div class="question-head">
+                        <div>
+                            <div class="question-text" th:text="|${q.position}. ${q.text}|">Вопрос</div>
+                            <div class="muted small" th:text="${q.type.title}">Тип</div>
+                        </div>
+                        <div class="nowrap" th:if="${course.draft}">
+                            <a class="btn btn-sm" th:href="@{/manage/courses/{id}/test/questions/{qid}/edit(id=${course.id},qid=${q.id})}">Изменить</a>
+                            <form style="display:inline" method="post" th:action="@{/manage/courses/{id}/test/questions/{qid}/delete(id=${course.id},qid=${q.id})}"
+                                  onsubmit="return confirm('Удалить вопрос?')">
+                                <button class="btn btn-sm btn-danger-ghost">Удалить</button>
+                            </form>
+                        </div>
+                    </div>
+                    <ul class="options">
+                        <li class="option option-static" th:each="o : ${q.options}" th:classappend="${o.correct} ? 'correct'">
+                            <span th:text="${o.correct} ? '✓' : '·'"></span><span th:text="${o.text}"></span>
+                        </li>
+                    </ul>
+                </div>
+                <p class="muted" th:if="${questions.isEmpty()}">Вопросов пока нет. Для публикации нужен хотя бы один вопрос.</p>
+            </div>
         </div>
 
         <div class="stack">
