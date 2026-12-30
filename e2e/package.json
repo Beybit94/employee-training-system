@@ -1,0 +1,12 @@
+{
+  "name": "training-e2e",
+  "private": true,
+  "description": "Сквозной сценарий и скриншоты в headless Chromium/Brave",
+  "scripts": {
+    "e2e": "node e2e.js ../docs/screenshots",
+    "shots": "node shots.js ../docs/screenshots"
+  },
+  "dependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}
