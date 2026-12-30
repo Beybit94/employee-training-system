@@ -47,4 +47,11 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
                             @Param("department") String department,
                             @Param("overdueOnly") boolean overdueOnly,
                             @Param("today") LocalDate today);
+
+    @Query("""
+            select a from Assignment a join fetch a.course join fetch a.employee e
+            where a.status <> com.example.training.assignment.AssignmentStatus.CANCELLED
+              and (:department is null or e.department = :department)
+            """)
+    List<Assignment> findActiveForReport(@Param("department") String department);
 }

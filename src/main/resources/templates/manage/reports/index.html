@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Отчёты — Учебный центр</title></head>
+<body>
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Отчёты</h1>
+            <p class="muted">Ход обучения по всем активным и завершённым назначениям</p>
+        </div>
+        <form class="toolbar" method="get" th:action="@{/manage/reports}" style="margin: 0">
+            <input type="hidden" name="tab" th:value="${tab}">
+            <select name="department" onchange="this.form.submit()">
+                <option value="">Все подразделения</option>
+                <option th:each="d : ${departments}" th:value="${d}" th:text="${d}" th:selected="${d == department}"></option>
+            </select>
+            <noscript><button class="btn">Показать</button></noscript>
+        </form>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="stat-label">Назначений</div><div class="stat-value" th:text="${summary.total}">0</div></div>
+        <div class="stat stat-green"><div class="stat-label">Пройдено</div><div class="stat-value" th:text="${summary.completed}">0</div></div>
+        <div class="stat stat-blue"><div class="stat-label">В работе</div><div class="stat-value" th:text="${summary.inProgress}">0</div></div>
+        <div class="stat stat-red"><div class="stat-label">Просрочено</div><div class="stat-value" th:text="${summary.overdue}">0</div></div>
+        <div class="stat stat-amber"><div class="stat-label">Не пройдено</div><div class="stat-value" th:text="${summary.failed}">0</div></div>
+        <div class="stat"><div class="stat-label">Средний балл</div><div class="stat-value" th:text="${summary.avgScore != null} ? |${summary.avgScore}%| : '—'">—</div></div>
+    </div>
+
+    <div class="tabs">
+        <a th:href="@{/manage/reports(tab='courses',department=${department})}" th:classappend="${tab == 'courses'} ? 'active'">По курсам</a>
+        <a th:href="@{/manage/reports(tab='employees',department=${department})}" th:classappend="${tab == 'employees'} ? 'active'">По сотрудникам</a>
+    </div>
+
+    <th:block th:if="${tab == 'courses'}">
+        <div class="toolbar"><a class="btn btn-sm" th:href="@{/manage/reports/courses.csv(department=${department})}">⬇ Скачать CSV</a></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr><th>Курс</th><th class="right">Назначено</th><th class="right">Пройдено</th><th class="right">Не пройдено</th>
+                    <th class="right">Просрочено</th><th>Завершение</th><th class="right">Ср. балл</th><th class="right">Оценка</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${courseRows}">
+                    <td><a class="strong" th:href="@{/manage/courses/{id}(id=${r.courseId})}" th:text="${r.title}">Курс</a></td>
+                    <td class="right" th:text="${r.assigned}">0</td>
+                    <td class="right" th:text="${r.completed}">0</td>
+                    <td class="right" th:text="${r.failed}">0</td>
+                    <td class="right"><span th:classappend="${r.overdue > 0} ? 'badge badge-red'" th:text="${r.overdue}">0</span></td>
+                    <td style="min-width: 140px">
+                        <div class="progress"><div class="progress-bar done" th:style="|width: ${r.completionPercent()}%|"></div></div>
+                        <div class="progress-label" th:text="|${r.completionPercent()}%|"></div>
+                    </td>
+                    <td class="right" th:text="${r.avgScore != null} ? |${r.avgScore}%| : '—'">—</td>
+                    <td class="right nowrap"><span th:text="${r.avgRating}"></span> <span class="muted small" th:text="|(${r.ratingCount})|"></span></td>
+                </tr>
+                <tr th:if="${courseRows.isEmpty()}"><td colspan="8" class="empty">Нет данных</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+
+    <th:block th:if="${tab == 'employees'}">
+        <div class="toolbar"><a class="btn btn-sm" th:href="@{/manage/reports/employees.csv(department=${department})}">⬇ Скачать CSV</a></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr><th>Сотрудник</th><th>Подразделение</th><th class="right">Назначено</th><th class="right">Пройдено</th>
+                    <th class="right">Просрочено</th><th class="right">Ср. балл</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${employeeRows}">
+                    <td class="strong" th:text="${r.fullName}">ФИО</td>
+                    <td th:text="${r.department} ?: '—'">Отдел</td>
+                    <td class="right" th:text="${r.assigned}">0</td>
+                    <td class="right" th:text="${r.completed}">0</td>
+                    <td class="right"><span th:classappend="${r.overdue > 0} ? 'badge badge-red'" th:text="${r.overdue}">0</span></td>
+                    <td class="right" th:text="${r.avgScore != null} ? |${r.avgScore}%| : '—'">—</td>
+                    <td class="actions"><a class="btn btn-sm" th:href="@{/manage/assignments(department=${r.department})}">Назначения</a></td>
+                </tr>
+                <tr th:if="${employeeRows.isEmpty()}"><td colspan="7" class="empty">Нет данных</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>

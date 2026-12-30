@@ -9,6 +9,26 @@
             <p class="muted" th:text="${me.role.title}">Роль</p>
         </div>
     </div>
+    <th:block th:unless="${me.manager}">
+    <h2>Моё обучение</h2>
+    <div class="stats">
+        <div class="stat stat-blue"><div class="stat-label">В работе</div><div class="stat-value" th:text="${mySummary.inProgress}">0</div></div>
+        <div class="stat stat-red"><div class="stat-label">Просрочено</div><div class="stat-value" th:text="${mySummary.overdue}">0</div></div>
+        <div class="stat stat-green"><div class="stat-label">Пройдено</div><div class="stat-value" th:text="${mySummary.completed}">0</div></div>
+        <div class="stat stat-amber"><div class="stat-label">Не пройдено</div><div class="stat-value" th:text="${mySummary.failed}">0</div></div>
+    </div>
+    <p th:if="${mySummary.overdue > 0}" class="alert alert-warn">Есть просроченное обучение. <a th:href="@{/my}">Перейти к курсам →</a></p>
+    </th:block>
+    <th:block th:if="${summary != null}">
+        <h2>Обучение в компании</h2>
+        <div class="stats">
+            <div class="stat"><div class="stat-label">Назначений</div><div class="stat-value" th:text="${summary.total}">0</div></div>
+            <div class="stat stat-green"><div class="stat-label">Завершено</div><div class="stat-value" th:text="|${summary.completionPercent()}%|">0</div></div>
+            <div class="stat stat-red"><div class="stat-label">Просрочено</div><div class="stat-value" th:text="${summary.overdue}">0</div></div>
+            <div class="stat"><div class="stat-label">Средний балл</div><div class="stat-value" th:text="${summary.avgScore != null} ? |${summary.avgScore}%| : '—'">—</div></div>
+        </div>
+    </th:block>
+    <h2>Разделы</h2>
     <div class="cards">
         <a class="card card-link" th:href="@{/my}">
             <h3>Моё обучение</h3>
