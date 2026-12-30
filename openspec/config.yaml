@@ -1,0 +1,36 @@
+schema: spec-driven
+
+context: |
+  Language: ru
+  All artifacts must be written in ru.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Проект: система обучения сотрудников (тестовое задание).
+  Стек: Java 17, Spring Boot 4 (Web MVC, Security, Data JPA, Validation, Thymeleaf),
+  PostgreSQL 16 + Flyway, H2 (PostgreSQL mode) для тестов и локального профиля,
+  Maven wrapper, Docker Compose для запуска.
+  UI — серверный рендеринг на Thymeleaf, без отдельного фронтенда.
+  Роли: ADMIN, MANAGER (менеджер обучения/HR), EMPLOYEE.
+  Пакетная структура — по фичам: com.example.training.<feature>.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

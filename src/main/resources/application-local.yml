@@ -1,0 +1,8 @@
+# Локальный запуск без Docker/PostgreSQL: in-memory H2 в режиме совместимости с PostgreSQL.
+spring:
+  datasource:
+    url: jdbc:h2:mem:training;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  thymeleaf:
+    cache: false

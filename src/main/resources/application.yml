@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: training
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/training}
+    username: ${DB_USER:training}
+    password: ${DB_PASSWORD:training}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: true
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 60m
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
