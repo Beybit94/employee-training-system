@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Курсы — Учебный центр</title></head>
+<body>
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Курсы</h1>
+            <p class="muted">Учебные программы, материалы и итоговые тесты</p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-primary" th:href="@{/manage/courses/new}">+ Новый курс</a>
+        </div>
+    </div>
+    <div class="tabs">
+        <a th:href="@{/manage/courses}" th:classappend="${status == null} ? 'active'">Все</a>
+        <a th:each="s : ${statuses}" th:href="@{/manage/courses(status=${s})}" th:text="${s.title}"
+           th:classappend="${status == s} ? 'active'">Статус</a>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr><th>Курс</th><th>Статус</th><th>Уроков</th><th>Автор</th><th>Обновлён</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${courses}">
+                <td>
+                    <a class="strong" th:href="@{/manage/courses/{id}(id=${c.id})}" th:text="${c.title}">Курс</a>
+                    <div class="muted small" th:text="${#strings.abbreviate(c.description, 110)}">описание</div>
+                </td>
+                <td><span class="badge" th:classappend="${c.status.badge}" th:text="${c.status.title}"></span></td>
+                <td th:text="${lessonCounts.getOrDefault(c.id, 0L)}">0</td>
+                <td th:text="${c.author.fullName}">Автор</td>
+                <td class="nowrap" th:text="${#temporals.format(c.updatedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+            </tr>
+            <tr th:if="${courses.isEmpty()}"><td colspan="5" class="empty">Курсов пока нет</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

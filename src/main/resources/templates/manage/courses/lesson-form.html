@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Урок — Учебный центр</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/manage/courses}">Курсы</a> /
+        <a th:href="@{/manage/courses/{id}(id=${course.id})}" th:text="${course.title}"></a></div>
+    <div class="page-head"><h1 th:text="${lesson == null} ? 'Новый урок' : 'Редактирование урока'">Урок</h1></div>
+    <div class="card" style="max-width: 860px">
+        <form class="form" method="post" th:object="${form}"
+              th:action="${lesson == null} ? @{/manage/courses/{id}/lessons/new(id=${course.id})} : @{/manage/courses/{id}/lessons/{lid}/edit(id=${course.id},lid=${lesson.id})}">
+            <label>Заголовок
+                <input th:field="*{title}" th:errorclass="invalid" maxlength="200">
+                <span class="field-error" th:errors="*{title}"></span>
+            </label>
+            <label>Материал урока
+                <textarea th:field="*{content}" th:errorclass="invalid" rows="14"></textarea>
+                <span class="hint">Текст отображается сотруднику с сохранением абзацев</span>
+                <span class="field-error" th:errors="*{content}"></span>
+            </label>
+            <label>Ссылка на дополнительный материал (необязательно)
+                <input type="url" th:field="*{linkUrl}" th:errorclass="invalid" placeholder="https://">
+                <span class="field-error" th:errors="*{linkUrl}"></span>
+            </label>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+                <a class="btn" th:href="@{/manage/courses/{id}(id=${course.id})}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

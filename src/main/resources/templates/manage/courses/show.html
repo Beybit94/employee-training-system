@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title th:text="|${course.title} — Учебный центр|">Курс</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/manage/courses}">Курсы</a></div>
+    <div class="page-head">
+        <div>
+            <h1 th:text="${course.title}">Курс</h1>
+            <span class="badge" th:classappend="${course.status.badge}" th:text="${course.status.title}"></span>
+        </div>
+        <div class="actions">
+            <a class="btn" th:href="@{/manage/courses/{id}/preview(id=${course.id})}">Предпросмотр</a>
+            <th:block th:if="${course.draft}">
+                <a class="btn" th:href="@{/manage/courses/{id}/edit(id=${course.id})}">Редактировать</a>
+                <form method="post" th:action="@{/manage/courses/{id}/publish(id=${course.id})}">
+                    <button class="btn btn-success">Опубликовать</button>
+                </form>
+            </th:block>
+            <th:block th:if="${course.status.name() == 'PUBLISHED'}">
+                <a class="btn btn-primary" th:href="@{/manage/assignments/new(courseId=${course.id})}">Назначить</a>
+                <form method="post" th:action="@{/manage/courses/{id}/archive(id=${course.id})}">
+                    <button class="btn">В архив</button>
+                </form>
+            </th:block>
+            <form method="post" th:unless="${course.draft}" th:action="@{/manage/courses/{id}/draft(id=${course.id})}">
+                <button class="btn btn-ghost">Вернуть в черновик</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-info" th:unless="${course.draft}">
+        Курс опубликован или в архиве — содержимое не редактируется, чтобы результаты сотрудников соответствовали пройденному материалу.
+    </div>
+
+    <div class="grid-2">
+        <div class="stack">
+            <div class="card">
+                <h2>Описание</h2>
+                <p class="lesson-content" th:text="${course.description}">Описание</p>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h2 th:text="|Уроки (${course.lessons.size()})|">Уроки</h2>
+                    <a class="btn btn-sm" th:if="${course.draft}" th:href="@{/manage/courses/{id}/lessons/new(id=${course.id})}">+ Урок</a>
+                </div>
+                <ul class="lesson-list">
+                    <li th:each="l, it : ${course.lessons}">
+                        <span class="lesson-num" th:text="${l.position}">1</span>
+                        <div class="lesson-title">
+                            <div class="strong" th:text="${l.title}">Урок</div>
+                            <div class="muted small" th:text="${#strings.abbreviate(l.content, 120)}"></div>
+                        </div>
+                        <th:block th:if="${course.draft}">
+                            <form method="post" th:action="@{/manage/courses/{id}/lessons/{lid}/move(id=${course.id},lid=${l.id},delta=-1)}" th:unless="${it.first}">
+                                <button class="btn btn-sm btn-ghost" title="Выше">↑</button>
+                            </form>
+                            <form method="post" th:action="@{/manage/courses/{id}/lessons/{lid}/move(id=${course.id},lid=${l.id},delta=1)}" th:unless="${it.last}">
+                                <button class="btn btn-sm btn-ghost" title="Ниже">↓</button>
+                            </form>
+                            <a class="btn btn-sm" th:href="@{/manage/courses/{id}/lessons/{lid}/edit(id=${course.id},lid=${l.id})}">Изменить</a>
+                            <form method="post" th:action="@{/manage/courses/{id}/lessons/{lid}/delete(id=${course.id},lid=${l.id})}"
+                                  onsubmit="return confirm('Удалить урок?')">
+                                <button class="btn btn-sm btn-danger-ghost">Удалить</button>
+                            </form>
+                        </th:block>
+                    </li>
+                    <li th:if="${course.lessons.isEmpty()}" class="muted">Уроков пока нет</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="stack">
+            <div class="card">
+                <h2>О курсе</h2>
+                <dl class="dl">
+                    <dt>Автор</dt><dd th:text="${course.author.fullName}">Автор</dd>
+                    <dt>Создан</dt><dd th:text="${#temporals.format(course.createdAt, 'dd.MM.yyyy HH:mm')}"></dd>
+                    <dt>Обновлён</dt><dd th:text="${#temporals.format(course.updatedAt, 'dd.MM.yyyy HH:mm')}"></dd>
+                </dl>
+            </div>
+            <form method="post" th:if="${course.draft}" th:action="@{/manage/courses/{id}/delete(id=${course.id})}"
+                  onsubmit="return confirm('Удалить черновик курса без возможности восстановления?')">
+                <button class="btn btn-danger-ghost btn-block">Удалить черновик</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

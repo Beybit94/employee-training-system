@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Курс — Учебный центр</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/manage/courses}">Курсы</a>
+        <th:block th:if="${course != null}"> / <a th:href="@{/manage/courses/{id}(id=${course.id})}" th:text="${course.title}"></a></th:block>
+    </div>
+    <div class="page-head"><h1 th:text="${course == null} ? 'Новый курс' : 'Редактирование курса'">Курс</h1></div>
+    <div class="card" style="max-width: 760px">
+        <form class="form" method="post" th:object="${form}"
+              th:action="${course == null} ? @{/manage/courses/new} : @{/manage/courses/{id}/edit(id=${course.id})}">
+            <label>Название
+                <input th:field="*{title}" th:errorclass="invalid" maxlength="200">
+                <span class="field-error" th:errors="*{title}"></span>
+            </label>
+            <label>Описание
+                <textarea th:field="*{description}" th:errorclass="invalid" rows="6"></textarea>
+                <span class="hint">Для кого курс, чему научит, сколько времени займёт</span>
+                <span class="field-error" th:errors="*{description}"></span>
+            </label>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+                <a class="btn" th:href="${course == null} ? @{/manage/courses} : @{/manage/courses/{id}(id=${course.id})}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>
