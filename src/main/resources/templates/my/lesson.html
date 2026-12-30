@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title th:text="|${lesson.title} — Учебный центр|">Урок</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/my}">Моё обучение</a> /
+        <a th:href="@{/my/assignments/{id}(id=${a.id})}" th:text="${a.course.title}"></a></div>
+    <div class="page-head">
+        <div>
+            <p class="muted small" th:text="|Урок ${lesson.position} из ${a.course.lessons.size()}|"></p>
+            <h1 th:text="${lesson.title}">Урок</h1>
+        </div>
+        <span class="badge badge-green" th:if="${studied}">Изучено</span>
+    </div>
+    <div class="card" style="max-width: 860px">
+        <div class="lesson-content" th:text="${lesson.content}">Текст</div>
+        <p class="mt" th:if="${lesson.linkUrl}"><a th:href="${lesson.linkUrl}" target="_blank" rel="noopener noreferrer">Дополнительный материал ↗</a></p>
+    </div>
+    <div class="form-actions mt" style="max-width: 860px; justify-content: space-between">
+        <a class="btn" th:if="${prev}" th:href="@{/my/assignments/{id}/lessons/{lid}(id=${a.id},lid=${prev.id})}">← Назад</a>
+        <span th:unless="${prev}"></span>
+        <form method="post" th:if="${!studied and a.status.active}" th:action="@{/my/assignments/{id}/lessons/{lid}/done(id=${a.id},lid=${lesson.id})}">
+            <button class="btn btn-success" th:text="${next != null} ? 'Изучено, дальше →' : 'Изучено, к курсу →'">Изучено</button>
+        </form>
+        <th:block th:if="${studied or !a.status.active}">
+            <a class="btn btn-primary" th:if="${next}" th:href="@{/my/assignments/{id}/lessons/{lid}(id=${a.id},lid=${next.id})}">Дальше →</a>
+            <a class="btn btn-primary" th:unless="${next}" th:href="@{/my/assignments/{id}(id=${a.id})}">К курсу →</a>
+        </th:block>
+    </div>
+</main>
+</body>
+</html>

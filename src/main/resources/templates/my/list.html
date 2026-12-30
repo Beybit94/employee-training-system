@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Моё обучение — Учебный центр</title></head>
+<body>
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Моё обучение</h1>
+            <p class="muted">Курсы, которые вам назначены</p>
+        </div>
+    </div>
+    <div class="cards" th:unless="${assignments.isEmpty()}">
+        <a class="card card-link" th:each="a : ${assignments}" th:href="@{/my/assignments/{id}(id=${a.id})}">
+            <div class="card-head">
+                <div><th:block th:replace="~{fragments :: assignmentStatus(${a})}"/></div>
+                <span class="muted small nowrap" th:text="|до ${#temporals.format(a.dueDate, 'dd.MM.yyyy')}|">до</span>
+            </div>
+            <h3 th:text="${a.course.title}">Курс</h3>
+            <p class="muted small" th:text="${#strings.abbreviate(a.course.description, 120)}"></p>
+            <th:block th:replace="~{fragments :: progress(${progress.get(a.id)})}"/>
+        </a>
+    </div>
+    <div class="card empty" th:if="${assignments.isEmpty()}">Вам пока не назначено ни одного курса</div>
+</main>
+</body>
+</html>

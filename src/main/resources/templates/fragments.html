@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Статус назначения + признак просрочки */-->
+<th:block th:fragment="assignmentStatus(a)">
+    <span class="badge" th:classappend="${a.status.badge}" th:text="${a.status.title}"></span>
+    <span class="badge badge-red" th:if="${a.overdue}">Просрочено</span>
+</th:block>
+
+<th:block th:fragment="progress(p)">
+    <div class="progress"><div class="progress-bar" th:classappend="${p.complete} ? 'done'" th:style="|width: ${p.percent()}%|"></div></div>
+    <div class="progress-label" th:text="|${p.studied} из ${p.total} уроков|">0 из 0</div>
+</th:block>
+
+<th:block th:fragment="stars(n)"><span class="stars" th:text="${#strings.repeat('★', n) + #strings.repeat('☆', 5 - n)}">★★★★☆</span></th:block>
+</body>
+</html>

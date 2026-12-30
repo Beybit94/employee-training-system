@@ -1,5 +1,6 @@
 package com.example.training.course;
 
+import com.example.training.assignment.AssignmentRepository;
 import com.example.training.common.BusinessException;
 import com.example.training.common.NotFoundException;
 import com.example.training.user.UserService;
@@ -15,10 +16,12 @@ public class CourseService {
 
     private final CourseRepository courses;
     private final UserService userService;
+    private final AssignmentRepository assignments;
 
-    public CourseService(CourseRepository courses, UserService userService) {
+    public CourseService(CourseRepository courses, UserService userService, AssignmentRepository assignments) {
         this.courses = courses;
         this.userService = userService;
+        this.assignments = assignments;
     }
 
     @Transactional(readOnly = true)
@@ -105,6 +108,10 @@ public class CourseService {
         Course course = get(id);
         if (course.isDraft()) {
             return;
+        }
+        if (assignments.existsByCourseId(id)) {
+            throw new BusinessException("Курс уже назначался сотрудникам — вернуть его в черновик нельзя. "
+                    + "Создайте новую версию курса.");
         }
         course.setStatus(CourseStatus.DRAFT);
     }

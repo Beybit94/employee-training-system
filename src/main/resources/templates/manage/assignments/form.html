@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Назначить обучение — Учебный центр</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/manage/assignments}">Назначения</a></div>
+    <div class="page-head"><h1>Назначить обучение</h1></div>
+    <div class="alert alert-warn" th:if="${courses.isEmpty()}">
+        Нет опубликованных курсов. <a th:href="@{/manage/courses}">Опубликуйте курс</a>, чтобы назначить его.
+    </div>
+    <form class="form" method="post" th:action="@{/manage/assignments/new}" th:object="${form}">
+        <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+        <div class="grid-2">
+            <div class="card">
+                <h2>Сотрудники</h2>
+                <label class="field">Всё подразделение
+                    <select th:field="*{department}">
+                        <option value="">— не выбрано —</option>
+                        <option th:each="d : ${departments}" th:value="${d}" th:text="${d}"></option>
+                    </select>
+                    <span class="hint">Курс получат все активные сотрудники подразделения</span>
+                </label>
+                <p class="muted small mt">и/или выберите сотрудников:</p>
+                <input type="search" id="employee-filter" placeholder="Фильтр по ФИО или подразделению" class="mb">
+                <div class="table-wrap" style="max-height: 420px; overflow-y: auto">
+                    <table class="table" id="employee-table">
+                        <thead><tr><th style="width: 40px"></th><th>Сотрудник</th><th>Подразделение</th><th>Должность</th></tr></thead>
+                        <tbody>
+                        <tr th:each="e : ${employees}">
+                            <td><input type="checkbox" th:field="*{employeeIds}" th:value="${e.id}"></td>
+                            <td th:text="${e.fullName}">ФИО</td>
+                            <td th:text="${e.department}">Отдел</td>
+                            <td class="muted" th:text="${e.position}">Должность</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Курс и срок</h2>
+                <div class="form">
+                    <label>Курс
+                        <select th:field="*{courseId}" th:errorclass="invalid">
+                            <option value="">— выберите курс —</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option>
+                        </select>
+                        <span class="field-error" th:errors="*{courseId}"></span>
+                    </label>
+                    <label>Пройти до
+                        <input type="date" th:field="*{dueDate}" th:min="${today}" th:errorclass="invalid">
+                        <span class="field-error" th:errors="*{dueDate}"></span>
+                    </label>
+                    <p class="hint">Сотрудникам, у которых этот курс уже назначен, повторное назначение не создаётся.</p>
+                    <button class="btn btn-primary btn-block" type="submit">Назначить</button>
+                </div>
+            </div>
+        </div>
+    </form>
+    <script>
+        document.getElementById('employee-filter').addEventListener('input', function () {
+            var q = this.value.toLowerCase();
+            document.querySelectorAll('#employee-table tbody tr').forEach(function (tr) {
+                tr.style.display = tr.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+            });
+        });
+    </script>
+</main>
+</body>
+</html>

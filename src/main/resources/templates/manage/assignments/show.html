@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Назначение — Учебный центр</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/manage/assignments}">Назначения</a></div>
+    <div class="page-head">
+        <div>
+            <h1 th:text="${a.employee.fullName}">ФИО</h1>
+            <p class="muted">
+                <a th:href="@{/manage/courses/{id}(id=${a.course.id})}" th:text="${a.course.title}">Курс</a>
+                · <th:block th:replace="~{fragments :: assignmentStatus(${a})}"/>
+            </p>
+        </div>
+        <div class="actions" th:if="${a.status.active}">
+            <form method="post" th:action="@{/manage/assignments/{id}/cancel(id=${a.id})}" onsubmit="return confirm('Отменить назначение?')">
+                <button class="btn btn-danger-ghost">Отменить назначение</button>
+            </form>
+        </div>
+    </div>
+    <div class="grid-2">
+        <div class="stack">
+            <div class="card">
+                <h2>Прохождение материалов</h2>
+                <th:block th:replace="~{fragments :: progress(${progress})}"/>
+                <ul class="lesson-list mt">
+                    <li th:each="l : ${a.course.lessons}">
+                        <span class="lesson-num" th:classappend="${studied.contains(l.id)} ? 'done'" th:text="${studied.contains(l.id)} ? '✓' : ${l.position}">1</span>
+                        <span class="lesson-title" th:text="${l.title}">Урок</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="stack">
+            <div class="card">
+                <h2>Детали</h2>
+                <dl class="dl">
+                    <dt>Подразделение</dt><dd th:text="${a.employee.department} ?: '—'"></dd>
+                    <dt>Должность</dt><dd th:text="${a.employee.position} ?: '—'"></dd>
+                    <dt>Назначил</dt><dd th:text="${a.assignedBy.fullName}"></dd>
+                    <dt>Назначено</dt><dd th:text="${#temporals.format(a.assignedAt, 'dd.MM.yyyy')}"></dd>
+                    <dt>Срок</dt><dd th:text="${#temporals.format(a.dueDate, 'dd.MM.yyyy')}"></dd>
+                    <dt>Начато</dt><dd th:text="${a.startedAt != null} ? ${#temporals.format(a.startedAt, 'dd.MM.yyyy HH:mm')} : '—'"></dd>
+                    <dt>Завершено</dt><dd th:text="${a.completedAt != null} ? ${#temporals.format(a.completedAt, 'dd.MM.yyyy HH:mm')} : '—'"></dd>
+                </dl>
+            </div>
+            <div class="card" th:if="${a.status.active}">
+                <h2>Перенести срок</h2>
+                <form class="inline-form" method="post" th:action="@{/manage/assignments/{id}/due(id=${a.id})}">
+                    <input type="date" name="dueDate" th:value="${a.dueDate}" th:min="${#temporals.createToday()}" required>
+                    <button class="btn">Сохранить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

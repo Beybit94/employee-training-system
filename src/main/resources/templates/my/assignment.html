@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title th:text="|${a.course.title} — Учебный центр|">Курс</title></head>
+<body>
+<main>
+    <div class="breadcrumbs"><a th:href="@{/my}">Моё обучение</a></div>
+    <div class="page-head">
+        <div>
+            <h1 th:text="${a.course.title}">Курс</h1>
+            <p><th:block th:replace="~{fragments :: assignmentStatus(${a})}"/>
+                <span class="muted small" th:text="|Срок: ${#temporals.format(a.dueDate, 'dd.MM.yyyy')}|"></span></p>
+        </div>
+    </div>
+    <div class="grid-2">
+        <div class="stack">
+            <div class="card">
+                <p class="lesson-content" th:text="${a.course.description}">Описание</p>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <h2>Материалы</h2>
+                    <div style="width: 200px"><th:block th:replace="~{fragments :: progress(${progress})}"/></div>
+                </div>
+                <ul class="lesson-list">
+                    <li th:each="l : ${a.course.lessons}">
+                        <span class="lesson-num" th:classappend="${studied.contains(l.id)} ? 'done'" th:text="${studied.contains(l.id)} ? '✓' : ${l.position}">1</span>
+                        <a class="lesson-title" th:href="@{/my/assignments/{id}/lessons/{lid}(id=${a.id},lid=${l.id})}" th:text="${l.title}">Урок</a>
+                        <span class="badge badge-green" th:if="${studied.contains(l.id)}">Изучено</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="stack">
+            <div class="card">
+                <h2>Детали</h2>
+                <dl class="dl">
+                    <dt>Назначил</dt><dd th:text="${a.assignedBy.fullName}"></dd>
+                    <dt>Назначено</dt><dd th:text="${#temporals.format(a.assignedAt, 'dd.MM.yyyy')}"></dd>
+                    <dt>Срок</dt><dd th:text="${#temporals.format(a.dueDate, 'dd.MM.yyyy')}"></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

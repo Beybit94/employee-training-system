@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Назначения — Учебный центр</title></head>
+<body>
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Назначения</h1>
+            <p class="muted">Кто, что и к какому сроку должен пройти</p>
+        </div>
+        <div class="actions"><a class="btn btn-primary" th:href="@{/manage/assignments/new(courseId=${courseId})}">+ Назначить обучение</a></div>
+    </div>
+    <form class="toolbar" method="get" th:action="@{/manage/assignments}">
+        <select name="courseId">
+            <option value="">Все курсы</option>
+            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}" th:selected="${c.id == courseId}"></option>
+        </select>
+        <select name="status">
+            <option value="">Все статусы</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.title}" th:selected="${s == status}"></option>
+        </select>
+        <select name="department">
+            <option value="">Все подразделения</option>
+            <option th:each="d : ${departments}" th:value="${d}" th:text="${d}" th:selected="${d == department}"></option>
+        </select>
+        <label class="checkbox"><input type="checkbox" name="overdue" value="true" th:checked="${overdue}"> Только просроченные</label>
+        <button class="btn" type="submit">Показать</button>
+    </form>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr><th>Сотрудник</th><th>Курс</th><th>Срок</th><th>Статус</th><th>Прогресс</th><th>Результат</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${assignments}" th:classappend="${a.overdue} ? 'row-overdue'">
+                <td>
+                    <div class="strong" th:text="${a.employee.fullName}">ФИО</div>
+                    <div class="muted small" th:text="${a.employee.department}">Отдел</div>
+                </td>
+                <td th:text="${a.course.title}">Курс</td>
+                <td class="nowrap" th:text="${#temporals.format(a.dueDate, 'dd.MM.yyyy')}">01.01.2026</td>
+                <td><th:block th:replace="~{fragments :: assignmentStatus(${a})}"/></td>
+                <td style="min-width: 130px"><th:block th:replace="~{fragments :: progress(${progress.get(a.id)})}"/></td>
+                <td>—</td>
+                <td class="actions"><a class="btn btn-sm" th:href="@{/manage/assignments/{id}(id=${a.id})}">Открыть</a></td>
+            </tr>
+            <tr th:if="${assignments.isEmpty()}"><td colspan="7" class="empty">Назначений не найдено</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
