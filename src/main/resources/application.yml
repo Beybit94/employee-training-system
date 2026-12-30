@@ -6,7 +6,9 @@ spring:
     username: ${DB_USER:training}
     password: ${DB_PASSWORD:training}
   jpa:
-    open-in-view: false
+    # Серверный рендеринг Thymeleaf обращается к ленивым связям (уроки, автор, варианты ответов),
+    # поэтому сессия JPA держится до конца запроса. Для MVP это проще и надёжнее, чем fetch-графы на каждую страницу.
+    open-in-view: true
     hibernate:
       ddl-auto: validate
   flyway:
@@ -30,3 +32,6 @@ app:
   admin:
     email: ${APP_ADMIN_EMAIL:admin@company.local}
     password: ${APP_ADMIN_PASSWORD:Admin123!}
+  demo-data:
+    enabled: ${APP_DEMO_DATA_ENABLED:true}
+    password: ${APP_DEMO_PASSWORD:Demo123!}
